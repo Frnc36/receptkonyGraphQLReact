@@ -19,6 +19,7 @@ type Recept {
 type Query {
     kategoriak: [Kategoria!]! @all
     receptek: [Recept!]! @all
+    receptekByKategoria(kat_id: ID! @where(key: "kat_id")): [Recept!]! @all
 }
 
 type Mutation {
@@ -28,4 +29,6 @@ type Mutation {
         kep_eleresi_ut: String
         leiras: String!
     ): Recept! @create
+
+    deleteRecept(id: ID! @eq): Recept @delete
 }
