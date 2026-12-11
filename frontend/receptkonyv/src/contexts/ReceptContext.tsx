@@ -14,6 +14,7 @@ interface ReceptContextType {
   error: string | null;
   refreshReceptek: () => void;
 }
+
 const ReceptContext = createContext<ReceptContextType | undefined>(undefined);
 
 export function ReceptProvider({ children }: { children: ReactNode }) {
@@ -32,9 +33,13 @@ export function ReceptProvider({ children }: { children: ReactNode }) {
           setError(null);
         }
       })
-      .catch(() => {
+      .catch((err: unknown) => {
         if (isCurrent) {
-          setError("Nem sikeült betölteni az adatokat!");
+          const message =
+            err instanceof Error
+              ? err.message
+              : "Nem sikerült betölteni az adatokat!";
+          setError(message);
         }
       })
       .finally(() => {
@@ -42,12 +47,14 @@ export function ReceptProvider({ children }: { children: ReactNode }) {
           setLoad(false);
         }
       });
+
     return () => {
       isCurrent = false;
     };
   }, [reloadKey]);
 
   const refreshReceptek = () => setReloadKey((key) => key + 1);
+
   return (
     <ReceptContext.Provider
       value={{ receptekLista, load, error, refreshReceptek }}

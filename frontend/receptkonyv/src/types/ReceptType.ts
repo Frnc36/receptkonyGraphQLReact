@@ -1,9 +1,21 @@
-//#[Fillable(['nev', 'kat_id', 'kep_eleresi_ut', 'leiras'])]
+export interface KategoriaType {
+  id: string | number;
+  nev: string;
+}
 
 export interface ReceptType {
-  id: number;
+  id: string | number;
   nev: string;
-  kat_id: number;
+  kat_id: string | number;
   kep_eleresi_ut: string;
+  leiras: string;
+  created_at?: string;
+  kategoria?: KategoriaType;
+}
+
+export interface CreateReceptInput {
+  nev: string;
+  kat_id: string | number;
+  kep_eleresi_ut?: string;
   leiras: string;
 }

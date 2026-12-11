@@ -7,7 +7,7 @@ function Receptek() {
   if (load) {
     return (
       <p>
-        <i>Termékek betöltése</i>
+        <i>Receptek betöltése...</i>
       </p>
     );
   }
@@ -19,14 +19,13 @@ function Receptek() {
     );
   }
 
-    return (
+  return (
     <>
-      {receptekLista.map((recept) => {
-        return <Recept recept={recept} key={recept.id} />;
-      })}
+      {receptekLista.map((recept) => (
+        <Recept recept={recept} key={recept.id} />
+      ))}
     </>
   );
-
 }
 
 export default Receptek;

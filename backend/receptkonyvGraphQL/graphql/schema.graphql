@@ -8,12 +8,13 @@ type Kategoria {
 }
 
 type Recept {
-    id: ID!
-    nev: String!
-    kat_id: ID!
-    kep_eleresi_ut: String
-    leiras: String!
-    kategoria: Kategoria @belongsTo
+  id: ID!
+  nev: String!
+  kat_id: ID!
+  kep_eleresi_ut: String
+  leiras: String!
+  created_at: String
+  kategoria: Kategoria @belongsTo
 }
 
 type Query {

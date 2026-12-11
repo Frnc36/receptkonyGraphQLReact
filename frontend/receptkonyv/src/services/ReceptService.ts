@@ -1,6 +1,11 @@
+import type { CreateReceptInput, KategoriaType, ReceptType } from "../types/ReceptType";
+
 const GRAPHQL_URL = "http://127.0.0.1:8000/graphql";
 
-async function sendGraphQL(query, variables = {}) {
+async function sendGraphQL<T>(
+  query: string,
+  variables: Record<string, unknown> = {}
+): Promise<T> {
   const response = await fetch(GRAPHQL_URL, {
     method: "POST",
     headers: {
@@ -20,11 +25,10 @@ async function sendGraphQL(query, variables = {}) {
     throw new Error(json.errors[0].message);
   }
 
-  return json.data;
+  return json.data as T;
 }
 
-// Kategóriák lekérése a legördülőhöz
-export async function getKategoriak() {
+export async function getKategoriak(): Promise<KategoriaType[]> {
   const query = `
     query GetKategoriak {
       kategoriak {
@@ -34,12 +38,11 @@ export async function getKategoriak() {
     }
   `;
 
-  const data = await sendGraphQL(query);
+  const data = await sendGraphQL<{ kategoriak: KategoriaType[] }>(query);
   return data.kategoriak;
 }
 
-// Receptek lekérése a kategória nevével együtt
-export async function getReceptek() {
+export async function getReceptek(): Promise<ReceptType[]> {
   const query = `
     query GetReceptek {
       receptek {
@@ -57,12 +60,11 @@ export async function getReceptek() {
     }
   `;
 
-  const data = await sendGraphQL(query);
+  const data = await sendGraphQL<{ receptek: ReceptType[] }>(query);
   return data.receptek;
 }
 
-// Új recept létrehozása változókkal
-export async function createRecept(receptAdat) {
+export async function createRecept(receptAdat: CreateReceptInput): Promise<ReceptType> {
   const mutation = `
     mutation CreateRecept(
       $nev: String!
@@ -81,7 +83,6 @@ export async function createRecept(receptAdat) {
         kat_id
         kep_eleresi_ut
         leiras
-        created_at
         kategoria {
           id
           nev
@@ -90,12 +91,16 @@ export async function createRecept(receptAdat) {
     }
   `;
 
-  const data = await sendGraphQL(mutation, receptAdat);
+  const data = await sendGraphQL<{ createRecept: ReceptType }>(mutation, {
+    ...receptAdat,
+    kat_id: String(receptAdat.kat_id),
+    kep_eleresi_ut: receptAdat.kep_eleresi_ut ?? "",
+  });
+
   return data.createRecept;
 }
 
-// Recept törlése ID alapján
-export async function deleteRecept(id) {
+export async function deleteRecept(id: string | number): Promise<void> {
   const mutation = `
     mutation DeleteRecept($id: ID!) {
       deleteRecept(id: $id) {
@@ -104,5 +109,5 @@ export async function deleteRecept(id) {
     }
   `;
 
-  await sendGraphQL(mutation, { id });
+  await sendGraphQL(mutation, { id: String(id) });
 }
